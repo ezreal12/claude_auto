@@ -1,0 +1,17 @@
+name: Claude Issue to PR
+on: { issue_comment: { types: [created] } }
+permissions: { contents: write, pull-requests: write, issues: write, id-token: write }
+jobs:
+  claude:
+    if: contains(github.event.comment.body, '@claude')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          trigger_phrase: "@claude"
+          claude_args: "--max-turns 8"
+          prompt: |
+            트리거된 이슈를 읽고 새 브랜치에 구현·커밋하고 PR을 연다. 불명확/과대하면 명확화 코멘트.
